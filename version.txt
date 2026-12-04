@@ -1,9 +1,12 @@
-1.2
-https://github.com/misavondo86/barivy/releases/download/v1.2/BarivySetup.exe
-- Hover blocked only by tray Game mode; fullscreen detection removed, hover works with taskbar auto-hide and maximized apps without clicking first (Game mode is session-only and off on launch).
-- Colors notch lengthens only when many colors are picked, up to 420px; recent colors Pro 16 / Free 8.
-- Notes typing area now has a clear bottom gap, typing area unchanged.
-- Shelf 4 tiles per row with smaller 58px tiles, wrapping down; folder cards use the same size.
-- Custom theme: custom notch, text, and button colors in Colors, with a fullscreen picker or HEX input and Reset to Tan Gold button, #111 notch, and white text. Free previews while on Colors, Pro saves permanently.
-- Background styles are now a dropdown instead of seven pills; Translucent uses the custom notch color at 75% opacity.
+1.3
+https://github.com/misavondo86/barivy/releases/download/v1.3/BarivySetup.exe
+- Liquid Glass: one clear-glass theme on every panel — wallpaper shines through, with a bright rim.
+- Blur slider: tune the glass blur 0 to 30 in Settings → Appearance (default 15), applied live.
+- Dock: one long bar with all 8 icons; the active panel gets a blue circle.
+- Frosted cards across the panels; idle pill lost its blue outline for a clean white rim.
+- Home: card spacing opened up — wider Calendar, narrower System Monitor.
+- Avatar: profile picture is now the Barivy logo by default (custom avatar still works in Settings); fixed the logo failing to load and showing a "D".
+- Lyrics: Romaji sub-lines for Japanese songs (off by default); smarter duet detection; per-word highlight on the current line.
+- Fullscreen lyrics: fixed a crash on open when the Assets folder was missing.
+- Icons: a new 46-icon set across the app.
 Barivy Pro is still unlocked manually. DM Daniel on Telegram @mvdoooo or Instagram @misavondo_.
