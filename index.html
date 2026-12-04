@@ -192,25 +192,14 @@
         z-index: 5;
       }
       .notch button, .notch input, .notch textarea { font-family: inherit; }
-      .notch.open { top: 0; width: min(380px, 94%); height: 214px; border-radius: 0 0 24px 24px; border-top-color: transparent; cursor: default; }
-      /* Music with lyrics ON and Home are wide — the rest, Color Picker
-         included, use the narrower compact width */
-      .notch.open[data-page="music"][data-lyrics="on"] { width: min(600px, 94%); }
-      .notch.open[data-page="home"] { width: min(600px, 94%); }
-      /* dynamic height per page, like the real app: most pages are short,
-         Color Picker is the tall one, the collapsed pill stays a small pill.
-         Each height leaves 48px at the bottom for the 1.3 dock bar. */
-      .notch.open[data-page="music"] { height: 262px; }
-      .notch.open[data-page="todo"] { height: 306px; }
-      .notch.open[data-page="shelf"] { height: 208px; }
-      .notch.open[data-page="colors"] { height: 484px; }
-      .notch.open[data-page="palette"] { height: 350px; }
-      .notch.open[data-page="imgpal"] { height: 168px; }
-      .notch.open[data-page="notes"] { height: 244px; }
-      .notch.open[data-page="ai"] { height: 348px; }
-      .notch.open[data-page="home"] { height: 300px; }
+      .notch.open { top: 0; width: min(600px, 94%); height: 318px; border-radius: 0 0 24px 24px; border-top-color: transparent; cursor: default; }
+      /* uniform panel, like the real 1.3 app: one fixed 600x318 size for
+         every page. Tall pages scroll inside .notch-body; short pages are
+         vertically centered by .page.on (safe center, so tall content still
+         starts at the top and stays reachable). The 56px bottom padding in
+         .notch-body reserves space for the 1.3 dock bar. */
       /* Music with lyrics off: no lyrics column at all, just the player,
-         at the same narrow width as every other page */
+         stretched across the full panel width */
       .notch[data-lyrics="off"] .music-grid { grid-template-columns: 1fr; }
       .notch[data-lyrics="off"] .lyrics { display: none; }
       .notch[data-bg="translucent"], .notch[data-bg="ta-music"], .notch[data-bg="ta-all"] {
@@ -270,7 +259,7 @@
       .dock button svg { display: block; }
       .dock button.on svg { width: 28px; height: 28px; padding: 4px; background: #0078d4; border-radius: 50%; }
       .page { display: none; }
-      .page.on { display: block; }
+      .page.on { display: flex; flex-direction: column; justify-content: safe center; min-height: 250px; }
       .page-head { display: flex; align-items: center; gap: 9px; margin-bottom: 11px; min-height: 27px; }
       .page-head h4 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .01em; }
       .page-head .sp { margin-left: auto; display: flex; align-items: center; gap: 8px; }
@@ -344,9 +333,9 @@
         mask-image: linear-gradient(180deg, transparent, #000 26%, #000 74%, transparent);
       }
       .lyr-track { position: relative; transition: transform .55s cubic-bezier(.65,0,.35,1); will-change: transform; }
-      .lyrics p { margin: 0; padding: 5px 2px; font-size: 13px; text-align: center; color: rgba(255,255,255,.28); filter: blur(1.4px); transition: color .45s, filter .45s, font-size .45s; line-height: 1.35; }
-      .lyrics p.now { color: #fff; filter: none; font-weight: 700; font-size: 16.5px; }
-      .lyrics p.near { filter: blur(.5px); color: rgba(255,255,255,.55); }
+      .lyrics p { margin: 0; padding: 5px 2px; font-size: 13px; text-align: left; color: #777777; filter: blur(1.4px); transition: color .45s, filter .45s, font-size .45s; line-height: 1.35; }
+      .lyrics p.now { color: #fff; filter: none; font-weight: 700; font-size: 24px; }
+      .lyrics p.near { filter: blur(.5px); color: #9FA8B5; }
       /* lyrics header — the Romaji toggle lives here, like the real app (not Settings) */
       .lyr-head { display: flex; justify-content: flex-end; margin-bottom: 4px; }
       .romaji-btn { padding: 4px 12px; font-size: 12px; }
@@ -354,11 +343,11 @@
       /* romaji sub-line — only under the current line, only when the toggle is on */
       .lyrics p .romaji, .fs-right p .romaji { display: none; }
       body.romaji-on .lyrics p.now .romaji, body.romaji-on .fs-right p.now .romaji { display: block; }
-      .lyrics p .romaji { font-size: 11px; font-weight: 400; line-height: 1.4; margin-top: 2px; }
-      .lyrics p .romaji .w { color: rgba(255,255,255,.55); transition: color .15s; }
+      .lyrics p .romaji { font-size: 10px; font-weight: 400; line-height: 1.4; margin-top: 2px; }
+      .lyrics p .romaji .w { color: #9FA8B5; transition: color .15s; }
       .lyrics p .romaji .w.on { color: #fff; font-weight: 700; }
-      .fs-right p .romaji { font-size: 15px; font-weight: 400; line-height: 1.4; margin-top: 2px; }
-      .fs-right p .romaji .w { color: rgba(244,238,227,.55); transition: color .15s; }
+      .fs-right p .romaji { font-size: 20px; font-weight: 400; line-height: 1.4; margin-top: 2px; }
+      .fs-right p .romaji .w { color: #9FA8B5; transition: color .15s; }
       .fs-right p .romaji .w.on { color: #fff; font-weight: 700; }
       /* todo page */
       .todo-add { display: flex; gap: 8px; margin-bottom: 6px; }
@@ -391,7 +380,7 @@
       /* shelf page */
       .shelf-drop {
         background: rgba(255,255,255,.20); border: 1px solid rgba(255,255,255,.35); border-radius: 14px;
-        padding: 19px 16px; text-align: center; color: #d9d9d9; font-size: 13.5px; cursor: pointer;
+        padding: 26px 16px; text-align: center; color: #d9d9d9; font-size: 13.5px; cursor: pointer;
       }
       .shelf-drop.drag { border-color: var(--acc); color: #fff; }
       .shelf-empty { color: #a3a3a3; font-size: 13px; margin: 13px 0 0; }
@@ -399,7 +388,7 @@
       @media (max-width: 560px) { .shelf-grid { grid-template-columns: repeat(3, 1fr); } }
       .tile {
         background: rgba(255,255,255,.20); border: 1px solid rgba(255,255,255,.35); border-radius: 12px; padding: 10px 9px;
-        font-size: 11px; line-height: 1.35; min-height: 66px; display: flex; flex-direction: column; gap: 7px;
+        font-size: 11px; line-height: 1.35; min-height: 96px; display: flex; flex-direction: column; gap: 7px;
       }
       .tile .ext {
         font-size: 10px; font-weight: 700;
@@ -439,21 +428,22 @@
       /* palette page */
       .pal-swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; }
       .psw { background: transparent; border: 0; padding: 0; cursor: pointer; text-align: center; }
-      .psw i { display: block; height: 62px; border-radius: 13px; }
+      .psw i { display: block; height: 58px; border-radius: 13px; }
       .psw span { display: block; font-size: 11.5px; color: #d9d9d9; margin-top: 6px; }
       .mode-row { display: flex; gap: 7px; margin-top: 13px; flex-wrap: wrap; }
       .pal-custom { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
       .pal-custom .dark-input { flex: 1; }
       .pal-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; margin-top: 12px; }
       .slot {
-        height: 46px; border-radius: 12px; background: rgba(255,255,255,.20); border: 1px solid rgba(255,255,255,.35); color: #8a8a8a;
+        height: 44px; border-radius: 12px; background: rgba(255,255,255,.20); border: 1px solid rgba(255,255,255,.35); color: #8a8a8a;
         font-size: 19px; display: grid; place-items: center; cursor: pointer; padding: 0; overflow: hidden;
       }
       .slot.filled { border: 1px solid rgba(255,255,255,.12); }
       /* image palette + notes pages */
       .ip-text { color: #a3a3a3; font-size: 13.5px; margin: 2px 0 0; }
+      #ipResult { min-height: 62px; }
       .notes-area {
-        width: 100%; height: 130px; background: rgba(255,255,255,.20); border: 1px solid rgba(255,255,255,.35);
+        width: 100%; height: 190px; background: rgba(255,255,255,.20); border: 1px solid rgba(255,255,255,.35);
         border-radius: 14px; color: #f2f2f2; padding: 14px 16px; font-size: 13.5px;
         line-height: 1.65; resize: none; outline: none; display: block;
       }
@@ -523,9 +513,9 @@
         mask-image: linear-gradient(180deg, transparent, #000 24%, #000 76%, transparent);
       }
       .fs-track { position: relative; transition: transform .55s cubic-bezier(.65,0,.35,1); will-change: transform; }
-      .fs-right p { font-size: 19px; margin: 0; padding: 7px 0; line-height: 1.35; text-align: left; color: rgba(244,238,227,.30); filter: blur(1.8px); transition: color .45s, filter .45s, font-size .45s; }
-      .fs-right p.now { font-size: 28px; font-weight: 800; color: #fff; filter: none; }
-      .fs-right p.near { filter: blur(.55px); color: rgba(244,238,227,.6); }
+      .fs-right p { font-size: 22px; margin: 0; padding: 7px 0; line-height: 1.35; text-align: right; color: #777777; filter: blur(1.8px); transition: color .45s, filter .45s, font-size .45s; }
+      .fs-right p.now { font-size: 44px; font-weight: 800; color: #fff; filter: none; }
+      .fs-right p.near { filter: blur(.55px); color: #9FA8B5; }
 
       /* ---------- sections ---------- */
       section { padding: 72px 0 8px; }
