@@ -206,6 +206,7 @@
       .notch.open[data-page="palette"] { height: 350px; }
       .notch.open[data-page="imgpal"] { height: 168px; }
       .notch.open[data-page="notes"] { height: 244px; }
+      .notch.open[data-page="ai"] { height: 348px; }
       /* Music with lyrics off: no lyrics column at all, just the player,
          at the same narrow width as every other page */
       .notch[data-lyrics="off"] .music-grid { grid-template-columns: 1fr; }
@@ -436,6 +437,21 @@
         border-radius: 14px; color: #f2f2f2; padding: 14px 16px; font-size: 13.5px;
         line-height: 1.65; resize: none; outline: none; display: block;
       }
+      /* ai chat page */
+      .ai-head { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; min-height: 27px; }
+      .ai-avatar { width: 27px; height: 27px; border-radius: 8px; background: #171717; color: #d2a679; font-weight: 800; font-size: 17px; display: grid; place-items: center; flex: none; line-height: 1; }
+      .ai-head h4 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .01em; }
+      .ai-head .status { color: #a3a3a3; font-size: 12.5px; font-weight: 600; white-space: nowrap; margin-left: auto; }
+      .ai-log { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+      .ai-msg { max-width: 86%; padding: 8px 12px; border-radius: 13px; font-size: 13px; line-height: 1.5; }
+      .ai-msg.user { align-self: flex-end; background: #0078d4; color: #fff; border-bottom-right-radius: 4px; }
+      .ai-msg.bot { align-self: flex-start; background: rgba(255,255,255,.20); border: 1px solid rgba(255,255,255,.35); color: #f2f2f2; border-bottom-left-radius: 4px; }
+      .ai-chips { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+      .ai-chip { background: rgba(255,255,255,.20); border: 1px solid rgba(255,255,255,.35); color: #f0f0f0; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+      .ai-chip:hover { background: rgba(255,255,255,.30); }
+      .ai-input { display: flex; gap: 8px; }
+      .ai-input .todo-field { flex: 1; }
+      .ai-send { flex: none; width: 38px; border-radius: 12px; border: 0; background: #fff; color: #111; cursor: pointer; display: grid; place-items: center; padding: 0; }
       .demo-caption { text-align: center; color: var(--muted); font-size: 13.5px; margin-top: 14px; }
       /* fullscreen lyrics overlay */
       .fs-lyrics {
@@ -661,6 +677,29 @@
               </div>
             </div>
 
+            <div class="page" data-page="ai">
+              <div class="ai-head">
+                <span class="ai-avatar" aria-hidden="true">b</span>
+                <h4>Barivy AI</h4>
+                <span class="status">Gemini</span>
+              </div>
+              <div class="ai-log" id="aiLog">
+                <div class="ai-msg user">Play something chill for the evening</div>
+                <div class="ai-msg bot">Queuing a chill mix on Spotify for you — say 'next' to skip, or ask me to add it to a playlist.</div>
+              </div>
+              <div class="ai-chips">
+                <button type="button" class="ai-chip">Add a to-do</button>
+                <button type="button" class="ai-chip">My playlists</button>
+                <button type="button" class="ai-chip">Focus music</button>
+              </div>
+              <div class="ai-input">
+                <div class="todo-field">
+                  <input type="text" id="aiInput" placeholder="Ask Barivy AI…" aria-label="Message Barivy AI" />
+                </div>
+                <button type="button" class="ai-send" id="aiSend" aria-label="Send message"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+              </div>
+            </div>
+
             <div class="page" data-page="todo">
               <div class="page-head">
                 <h4>To-do</h4>
@@ -800,6 +839,7 @@ End on fullscreen lyrics. Keep it under 60 seconds.</textarea>
           </div>
           <div class="dock" id="dock" aria-label="Notch pages">
             <button type="button" data-dock="music" class="on" aria-label="Music"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
+            <button type="button" data-dock="ai" aria-label="Barivy AI"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg></button>
             <button type="button" data-dock="todo" aria-label="To-do"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></button>
             <button type="button" data-dock="shelf" aria-label="Shelf"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></button>
             <button type="button" data-dock="colors" aria-label="Color Picker"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></button>
@@ -850,7 +890,7 @@ End on fullscreen lyrics. Keep it under 60 seconds.</textarea>
 
     <section class="wrap" id="features">
       <div class="sec-head">
-        <h2>Seven pages, one pill</h2>
+        <h2>Eight pages, one pill</h2>
         <p>Everything sits behind a single hover. No dock clutter, no extra windows — the notch expands, you do the thing, it folds away.</p>
       </div>
 
@@ -1115,7 +1155,7 @@ End on fullscreen lyrics. Keep it under 60 seconds.</textarea>
         document.querySelector(".notch-body").addEventListener("click", function (e) { e.stopPropagation(); });
 
         /* page cycling — the real app moves between pages with the edge arrows or the dock bar */
-        var pageOrder = ["music", "todo", "shelf", "colors", "palette", "imgpal", "notes"];
+        var pageOrder = ["music", "ai", "todo", "shelf", "colors", "palette", "imgpal", "notes"];
         var pageEls = document.querySelectorAll(".page");
         var pageIdx = 0;
         function showPage(i) {
@@ -1260,6 +1300,37 @@ End on fullscreen lyrics. Keep it under 60 seconds.</textarea>
         todoInput.addEventListener("keydown", function (e) { if (e.key === "Enter") addTodo(); });
         document.getElementById("clearDoneBtn").addEventListener("click", function () {
           todoList.querySelectorAll(".todo-item.done").forEach(function (it) { it.remove(); });
+        });
+
+        /* ai chat — demo only, canned replies, no network */
+        var aiLog = document.getElementById("aiLog");
+        var aiInput = document.getElementById("aiInput");
+        var aiBody = document.querySelector(".notch-body");
+        function aiBubble(text, who) {
+          var m = document.createElement("div");
+          m.className = "ai-msg " + who;
+          m.textContent = text;
+          aiLog.appendChild(m);
+          aiBody.scrollTop = aiBody.scrollHeight;
+        }
+        function aiReply(text) {
+          var t = text.toLowerCase();
+          if (/(todo|task|remind|deadline)/.test(t)) return "Done — I'll add that to your to-do list with a live countdown. Say 'list my to-dos' any time to see what's due.";
+          if (/playlist/.test(t)) return "Your playlists are one ask away — I can list them, play one, or create a new one for you.";
+          if (/(play|music|song|spotify|chill|focus)/.test(t)) return "Queuing that on Spotify for you. Say 'next' to skip, or ask me to add it to a playlist.";
+          return "Got it — in the real app I'd take care of that right from the notch. Try asking me to play music, add a to-do, or check a playlist.";
+        }
+        function sendAi(text) {
+          var msg = (text || aiInput.value).trim();
+          if (!msg) return;
+          aiBubble(msg, "user");
+          aiInput.value = "";
+          setTimeout(function () { aiBubble(aiReply(msg), "bot"); }, 500);
+        }
+        document.getElementById("aiSend").addEventListener("click", function () { sendAi(); });
+        aiInput.addEventListener("keydown", function (e) { if (e.key === "Enter") sendAi(); });
+        document.querySelectorAll(".ai-chip").forEach(function (c) {
+          c.addEventListener("click", function () { sendAi(c.textContent); });
         });
 
         /* copy helpers */
