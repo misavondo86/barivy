@@ -193,20 +193,22 @@
       }
       .notch button, .notch input, .notch textarea { font-family: inherit; }
       .notch.open { top: 0; width: min(380px, 94%); height: 214px; border-radius: 0 0 24px 24px; border-top-color: transparent; cursor: default; }
-      /* only Music with lyrics ON is wide — every other page, Color Picker
-         included, uses the narrower compact width */
+      /* Music with lyrics ON and Home are wide — the rest, Color Picker
+         included, use the narrower compact width */
       .notch.open[data-page="music"][data-lyrics="on"] { width: min(600px, 94%); }
+      .notch.open[data-page="home"] { width: min(600px, 94%); }
       /* dynamic height per page, like the real app: most pages are short,
          Color Picker is the tall one, the collapsed pill stays a small pill.
          Each height leaves 48px at the bottom for the 1.3 dock bar. */
       .notch.open[data-page="music"] { height: 262px; }
       .notch.open[data-page="todo"] { height: 306px; }
       .notch.open[data-page="shelf"] { height: 208px; }
-      .notch.open[data-page="colors"] { height: 424px; }
+      .notch.open[data-page="colors"] { height: 484px; }
       .notch.open[data-page="palette"] { height: 350px; }
       .notch.open[data-page="imgpal"] { height: 168px; }
       .notch.open[data-page="notes"] { height: 244px; }
       .notch.open[data-page="ai"] { height: 348px; }
+      .notch.open[data-page="home"] { height: 300px; }
       /* Music with lyrics off: no lyrics column at all, just the player,
          at the same narrow width as every other page */
       .notch[data-lyrics="off"] .music-grid { grid-template-columns: 1fr; }
@@ -261,7 +263,7 @@
       }
       .notch.open .dock { opacity: 1; visibility: visible; transition-delay: .12s; }
       .dock button {
-        width: 46px; height: 36px; background: transparent; border: 0; cursor: pointer;
+        width: 40px; height: 36px; background: transparent; border: 0; cursor: pointer;
         color: #fff; display: grid; place-items: center; padding: 0;
       }
       .dock button:hover { background: rgba(255,255,255,.10); border-radius: 18px; }
@@ -332,7 +334,7 @@
       .vol::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #fff; }
       .lyrics {
         border-left: 1px solid rgba(255,255,255,.09); margin-left: 18px; padding-left: 18px;
-        min-width: 0; display: flex; align-items: center;
+        min-width: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: center;
       }
       /* only a few lines are visible: the track scrolls smoothly so the
          current line stays centered, sharp and bold, the rest blurred */
@@ -345,6 +347,19 @@
       .lyrics p { margin: 0; padding: 5px 2px; font-size: 13px; text-align: center; color: rgba(255,255,255,.28); filter: blur(1.4px); transition: color .45s, filter .45s, font-size .45s; line-height: 1.35; }
       .lyrics p.now { color: #fff; filter: none; font-weight: 700; font-size: 16.5px; }
       .lyrics p.near { filter: blur(.5px); color: rgba(255,255,255,.55); }
+      /* lyrics header — the Romaji toggle lives here, like the real app (not Settings) */
+      .lyr-head { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+      .romaji-btn { padding: 4px 12px; font-size: 12px; }
+      .romaji-btn.on { background: #fff; color: #111; }
+      /* romaji sub-line — only under the current line, only when the toggle is on */
+      .lyrics p .romaji, .fs-right p .romaji { display: none; }
+      body.romaji-on .lyrics p.now .romaji, body.romaji-on .fs-right p.now .romaji { display: block; }
+      .lyrics p .romaji { font-size: 11px; font-weight: 400; line-height: 1.4; margin-top: 2px; }
+      .lyrics p .romaji .w { color: rgba(255,255,255,.55); transition: color .15s; }
+      .lyrics p .romaji .w.on { color: #fff; font-weight: 700; }
+      .fs-right p .romaji { font-size: 15px; font-weight: 400; line-height: 1.4; margin-top: 2px; }
+      .fs-right p .romaji .w { color: rgba(244,238,227,.55); transition: color .15s; }
+      .fs-right p .romaji .w.on { color: #fff; font-weight: 700; }
       /* todo page */
       .todo-add { display: flex; gap: 8px; margin-bottom: 6px; }
       .todo-add > .hbtn { border-radius: 12px; padding: 6px 18px; }
@@ -416,6 +431,11 @@
       }
       .bg-grid button:hover, .mode-row button:hover { background: rgba(255,255,255,.30); }
       .bg-grid button.on, .mode-row button.on { background: #fff; color: #111; }
+      /* panel blur slider — mirrors Settings → Appearance in the real app (0–30, default 15) */
+      .blur-row { display: flex; align-items: center; margin-top: 2px; }
+      .blur-row input[type="range"] { -webkit-appearance: none; appearance: none; flex: 1; height: 4px; border-radius: 4px; background: rgba(255,255,255,.25); outline: none; cursor: pointer; padding: 0; }
+      .blur-row input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+      .blur-row input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fff; }
       /* palette page */
       .pal-swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; }
       .psw { background: transparent; border: 0; padding: 0; cursor: pointer; text-align: center; }
@@ -452,6 +472,33 @@
       .ai-input { display: flex; gap: 8px; }
       .ai-input .todo-field { flex: 1; }
       .ai-send { flex: none; width: 38px; border-radius: 12px; border: 0; background: #fff; color: #111; cursor: pointer; display: grid; place-items: center; padding: 0; }
+      /* home page — the real app's landing view; 1.3 spacing: gaps 12,
+         Quick Controls widest, System Monitor narrowest, Calendar wider than it */
+      .home-row { display: flex; gap: 12px; align-items: stretch; }
+      .home-card {
+        background: rgba(255,255,255,.20); border: 1px solid rgba(255,255,255,.35); border-radius: 14px;
+        padding: 12px; min-width: 0;
+      }
+      .qc-card { flex: 0 0 210px; }
+      .sys-card { flex: 0 0 135px; display: flex; flex-direction: column; }
+      .cal-card { flex: 1 1 auto; }
+      .qc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .qc-btn {
+        background: rgba(255,255,255,.13); color: #d9d9d9; border: 1px solid rgba(255,255,255,.22); cursor: pointer;
+        font-size: 11.5px; font-weight: 600; padding: 9px 6px; border-radius: 11px;
+        display: flex; flex-direction: column; align-items: center; gap: 5px;
+      }
+      .qc-btn.on { background: #fff; color: #111; }
+      .sys-rows { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+      .sys-row { display: flex; align-items: center; gap: 7px; font-size: 11.5px; }
+      .sys-row span { color: #d9d9d9; font-weight: 600; width: 26px; flex: none; }
+      .sys-bar { flex: 1; height: 5px; border-radius: 5px; background: rgba(255,255,255,.22); overflow: hidden; }
+      .sys-bar i { display: block; height: 100%; background: #fff; border-radius: 5px; }
+      .sys-row b { font-size: 11px; min-width: 30px; text-align: right; }
+      .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+      .cal-dow { font-size: 10px; font-weight: 700; color: #a3a3a3; padding: 2px 0; }
+      .cal-day { font-size: 11px; font-weight: 600; color: #e8e8e8; height: 20px; display: grid; place-items: center; border-radius: 50%; }
+      .cal-day.today { background: var(--acc); color: #111; font-weight: 700; }
       .demo-caption { text-align: center; color: var(--muted); font-size: 13.5px; margin-top: 14px; }
       /* fullscreen lyrics overlay */
       .fs-lyrics {
@@ -622,7 +669,7 @@
     <div class="demo wrap">
       <div class="desktop" id="desktop">
         <!-- Notch mockup — restyled to match the real Barivy UI -->
-        <div class="notch" id="notch" data-page="music" data-bg="solid" data-lyrics="off">
+        <div class="notch" id="notch" data-page="home" data-bg="solid" data-lyrics="off">
           <button type="button" class="pill" id="pillBtn" aria-label="Expand the Barivy notch demo" aria-expanded="false">
             <span class="pdot" aria-hidden="true"></span>
             <span class="ptime" id="pillTime">15:27</span>
@@ -632,13 +679,49 @@
           <button type="button" class="notch-nav next" id="navNext" aria-label="Next page"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l11-8z"/></svg></button>
           <div class="notch-body">
 
-            <div class="page on" data-page="music">
+            <div class="page on" data-page="home">
+              <div class="page-head">
+                <h4>Home</h4>
+                <span class="sp"><span class="status">Saturday, 5 December</span></span>
+              </div>
+              <div class="home-row">
+                <div class="home-card qc-card">
+                  <p class="mini-label">Quick Controls</p>
+                  <div class="qc-grid">
+                    <button type="button" class="qc-btn on" data-label="Wi-Fi" aria-label="Wi-Fi on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2.5 9a10 10 0 0 1 19 0"/><path d="M5.5 12.5a6.5 6.5 0 0 1 13 0"/><path d="M8.6 16a3 3 0 0 1 6.8 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/></svg>Wi-Fi</button>
+                    <button type="button" class="qc-btn on" data-label="Bluetooth" aria-label="Bluetooth on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>Bluetooth</button>
+                    <button type="button" class="qc-btn" data-label="Airplane mode" aria-label="Airplane mode off"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>Airplane</button>
+                    <button type="button" class="qc-btn" data-label="Focus" aria-label="Focus off"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>Focus</button>
+                  </div>
+                </div>
+                <div class="home-card sys-card">
+                  <p class="mini-label">System Monitor</p>
+                  <div class="sys-rows">
+                    <div class="sys-row"><span>CPU</span><div class="sys-bar"><i style="width:32%"></i></div><b>32%</b></div>
+                    <div class="sys-row"><span>RAM</span><div class="sys-bar"><i style="width:61%"></i></div><b>61%</b></div>
+                  </div>
+                </div>
+                <div class="home-card cal-card">
+                  <p class="mini-label">December</p>
+                  <div class="cal-grid">
+                    <span class="cal-dow">S</span><span class="cal-dow">M</span><span class="cal-dow">T</span><span class="cal-dow">W</span><span class="cal-dow">T</span><span class="cal-dow">F</span><span class="cal-dow">S</span>
+                    <span class="cal-day"></span><span class="cal-day"></span><span class="cal-day">1</span><span class="cal-day">2</span><span class="cal-day">3</span><span class="cal-day">4</span><span class="cal-day today">5</span>
+                    <span class="cal-day">6</span><span class="cal-day">7</span><span class="cal-day">8</span><span class="cal-day">9</span><span class="cal-day">10</span><span class="cal-day">11</span><span class="cal-day">12</span>
+                    <span class="cal-day">13</span><span class="cal-day">14</span><span class="cal-day">15</span><span class="cal-day">16</span><span class="cal-day">17</span><span class="cal-day">18</span><span class="cal-day">19</span>
+                    <span class="cal-day">20</span><span class="cal-day">21</span><span class="cal-day">22</span><span class="cal-day">23</span><span class="cal-day">24</span><span class="cal-day">25</span><span class="cal-day">26</span>
+                    <span class="cal-day">27</span><span class="cal-day">28</span><span class="cal-day">29</span><span class="cal-day">30</span><span class="cal-day">31</span><span class="cal-day"></span><span class="cal-day"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="page" data-page="music">
               <div class="music-grid">
                 <div>
                   <div class="music-top">
                     <div class="artwork" aria-hidden="true"></div>
                     <div>
-                      <div class="track-title">Golden Hour Drive</div>
+                      <div class="track-title">Yūhi Drive</div>
                       <div class="track-artist">Aurora Lane</div>
                     </div>
                   </div>
@@ -663,14 +746,15 @@
                   </div>
                 </div>
                 <div class="lyrics" id="lyricsBox" aria-hidden="true">
+                  <div class="lyr-head"><button type="button" class="hbtn romaji-btn" id="romajiBtn" aria-pressed="false">Romaji</button></div>
                   <div class="lyr-view">
                     <div class="lyr-track" id="lyrTrack">
-                      <p>City lights are waking up below</p>
-                      <p>We chase the last of the afterglow</p>
-                      <p>Every mile is a line we wrote</p>
-                      <p>On a dashboard full of notes</p>
-                      <p>Golden hour, don't let go</p>
-                      <p>Golden hour, take us home</p>
+                      <p data-romaji="Yūhi ga shizumu machi o nukete">夕日が沈む街を抜けて</p>
+                      <p data-romaji="Kimi to hashiru kono michi">君と走るこの道</p>
+                      <p data-romaji="Rajio kara nagareru uta">ラジオから流れる歌</p>
+                      <p data-romaji="Kokoro ga karuku naru yo">心が軽くなるよ</p>
+                      <p data-romaji="Gōruden awā, nogasanaide">ゴールデンアワー、逃さないで</p>
+                      <p data-romaji="Gōruden awā, ie e kaerō">ゴールデンアワー、家へ帰ろう</p>
                     </div>
                   </div>
                 </div>
@@ -781,6 +865,8 @@
                 <button type="button" data-bg="ta-music" data-label="Translucent Aurora (Music)">Translucent Aurora (Music)</button>
                 <button type="button" data-bg="ta-all" data-label="Translucent Aurora (All)">Translucent Aurora (All)</button>
               </div>
+              <div class="cp-sec"><b>Panel blur</b><span id="blurVal">15</span></div>
+              <div class="blur-row"><input type="range" id="blurRange" min="0" max="30" step="1" value="15" aria-label="Panel blur" /></div>
             </div>
 
             <div class="page" data-page="palette">
@@ -838,7 +924,8 @@ End on fullscreen lyrics. Keep it under 60 seconds.</textarea>
             </div>
           </div>
           <div class="dock" id="dock" aria-label="Notch pages">
-            <button type="button" data-dock="music" class="on" aria-label="Music"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
+            <button type="button" data-dock="home" class="on" aria-label="Home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></button>
+            <button type="button" data-dock="music" aria-label="Music"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
             <button type="button" data-dock="ai" aria-label="Barivy AI"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg></button>
             <button type="button" data-dock="todo" aria-label="To-do"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></button>
             <button type="button" data-dock="shelf" aria-label="Shelf"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></button>
@@ -854,7 +941,7 @@ End on fullscreen lyrics. Keep it under 60 seconds.</textarea>
           <button type="button" class="fs-close" id="fsClose" aria-label="Close fullscreen lyrics">✕</button>
           <div>
             <div class="artwork" aria-hidden="true"></div>
-            <div class="track-title" style="font-size:18px">Golden Hour Drive</div>
+            <div class="track-title" style="font-size:18px">Yūhi Drive</div>
             <div class="track-artist" style="font-size:14px">Aurora Lane</div>
             <div class="progress" style="max-width:220px;margin:14px 0 6px"><i id="fsProg" style="width:34%"></i></div>
             <div class="times" style="max-width:220px"><span id="fsCur">0:00</span><span>3:24</span></div>
@@ -868,12 +955,12 @@ End on fullscreen lyrics. Keep it under 60 seconds.</textarea>
           </div>
           <div class="fs-right" id="fsLines">
             <div class="fs-track" id="fsTrack">
-              <p>City lights are waking up below</p>
-              <p>We chase the last of the afterglow</p>
-              <p>Every mile is a line we wrote</p>
-              <p>On a dashboard full of notes</p>
-              <p>Golden hour, don't let go</p>
-              <p>Golden hour, take us home</p>
+              <p data-romaji="Yūhi ga shizumu machi o nukete">夕日が沈む街を抜けて</p>
+              <p data-romaji="Kimi to hashiru kono michi">君と走るこの道</p>
+              <p data-romaji="Rajio kara nagareru uta">ラジオから流れる歌</p>
+              <p data-romaji="Kokoro ga karuku naru yo">心が軽くなるよ</p>
+              <p data-romaji="Gōruden awā, nogasanaide">ゴールデンアワー、逃さないで</p>
+              <p data-romaji="Gōruden awā, ie e kaerō">ゴールデンアワー、家へ帰ろう</p>
             </div>
           </div>
         </div>
@@ -890,7 +977,7 @@ End on fullscreen lyrics. Keep it under 60 seconds.</textarea>
 
     <section class="wrap" id="features">
       <div class="sec-head">
-        <h2>Eight pages, one pill</h2>
+        <h2>Nine pages, one pill</h2>
         <p>Everything sits behind a single hover. No dock clutter, no extra windows — the notch expands, you do the thing, it folds away.</p>
       </div>
 
@@ -907,7 +994,7 @@ End on fullscreen lyrics. Keep it under 60 seconds.</textarea>
         </div>
         <div class="panel" aria-hidden="true">
           <p class="mini-label">Now playing</p>
-          <div class="rowline"><span>Golden Hour Drive — Aurora Lane</span><span class="chip">LYRICS SYNCED</span></div>
+          <div class="rowline"><span>Yūhi Drive — Aurora Lane</span><span class="chip">LYRICS SYNCED</span></div>
           <div class="rowline"><span>Player volume</span><span class="chip">72%</span></div>
           <div class="rowline"><span>System volume</span><span class="chip">45%</span></div>
           <div class="rowline"><span>Repeat</span><span class="chip">ALL</span></div>
@@ -1155,7 +1242,7 @@ End on fullscreen lyrics. Keep it under 60 seconds.</textarea>
         document.querySelector(".notch-body").addEventListener("click", function (e) { e.stopPropagation(); });
 
         /* page cycling — the real app moves between pages with the edge arrows or the dock bar */
-        var pageOrder = ["music", "ai", "todo", "shelf", "colors", "palette", "imgpal", "notes"];
+        var pageOrder = ["home", "music", "ai", "todo", "shelf", "colors", "palette", "imgpal", "notes"];
         var pageEls = document.querySelectorAll(".page");
         var pageIdx = 0;
         function showPage(i) {
@@ -1221,6 +1308,7 @@ End on fullscreen lyrics. Keep it under 60 seconds.</textarea>
           var idx = Math.floor(cur / (TOTAL / lyricLines.length)) % lyricLines.length;
           markLines(lyricLines, idx);
           markLines(fsLines, idx % fsLines.length);
+          if (idx !== lastLyricIdx) { lastLyricIdx = idx; wordIdx = 0; paintWords(); }
           positionTrack(lyrTrack, lyricLines, idx);
           positionTrack(fsTrack, fsLines, idx % fsLines.length);
         }
@@ -1234,6 +1322,7 @@ End on fullscreen lyrics. Keep it under 60 seconds.</textarea>
           } else {
             clearInterval(timer);
           }
+          if (on && romajiOn) startWordTimer(); else stopWordTimer();
         }
         playBtn.addEventListener("click", function (e) { e.stopPropagation(); setPlaying(!playing); });
         document.getElementById("fsPlay").addEventListener("click", function () { setPlaying(!playing); });
@@ -1253,6 +1342,62 @@ End on fullscreen lyrics. Keep it under 60 seconds.</textarea>
           var on = micBtn.classList.toggle("on");
           notch.setAttribute("data-lyrics", on ? "on" : "off");
           if (on) render();
+        });
+
+        /* romaji sub-line + per-word highlight — 1.3: toggle in the lyrics header,
+           sub-line under the current line only, words advance on a 100ms timer while playing */
+        var romajiOn = false;
+        var lastLyricIdx = -1;
+        var wordIdx = 0;
+        var wordTimer = null, wordTick = 0;
+        var romajiBtn = document.getElementById("romajiBtn");
+        function buildRomaji(list) {
+          list.forEach(function (p) {
+            var r = p.getAttribute("data-romaji");
+            if (!r) return;
+            var s = document.createElement("span");
+            s.className = "romaji";
+            r.split(" ").forEach(function (w, i) {
+              if (i) s.appendChild(document.createTextNode(" "));
+              var ws = document.createElement("span");
+              ws.className = "w";
+              ws.textContent = w;
+              s.appendChild(ws);
+            });
+            p.appendChild(s);
+          });
+        }
+        buildRomaji(lyricLines);
+        buildRomaji(fsLines);
+        function paintWords() {
+          document.querySelectorAll("#lyricsBox p.now .romaji, #fsLines p.now .romaji").forEach(function (r) {
+            r.querySelectorAll(".w").forEach(function (w, i) { w.classList.toggle("on", i === wordIdx); });
+          });
+        }
+        function stepWords() {
+          var now = document.querySelector("#lyricsBox p.now .romaji");
+          if (!now) return;
+          var n = now.querySelectorAll(".w").length;
+          if (!n) return;
+          wordIdx = (wordIdx + 1) % n;
+          paintWords();
+        }
+        function startWordTimer() {
+          stopWordTimer();
+          wordTick = 0; wordIdx = 0; paintWords();
+          wordTimer = setInterval(function () {
+            wordTick++;
+            if (wordTick % 5 === 0) stepWords();
+          }, 100);
+        }
+        function stopWordTimer() { if (wordTimer) { clearInterval(wordTimer); wordTimer = null; } }
+        romajiBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          romajiOn = romajiBtn.classList.toggle("on");
+          romajiBtn.setAttribute("aria-pressed", romajiOn ? "true" : "false");
+          document.body.classList.toggle("romaji-on", romajiOn);
+          wordIdx = 0; paintWords();
+          if (romajiOn && playing) startWordTimer(); else stopWordTimer();
         });
         var volRange = document.getElementById("volRange");
         var lastVol = 70;
@@ -1403,6 +1548,25 @@ End on fullscreen lyrics. Keep it under 60 seconds.</textarea>
             b.classList.add("on");
             bgName.textContent = b.getAttribute("data-label");
             notch.setAttribute("data-bg", b.getAttribute("data-bg"));
+          });
+        });
+
+        /* panel blur slider — mirrors Settings → Appearance in the real app (0–30, default 15) */
+        var blurRange = document.getElementById("blurRange");
+        var blurVal = document.getElementById("blurVal");
+        blurRange.addEventListener("input", function () {
+          var v = Number(blurRange.value);
+          blurVal.textContent = v;
+          notch.style.backdropFilter = "blur(" + v + "px) saturate(1.25)";
+          notch.style.webkitBackdropFilter = "blur(" + v + "px) saturate(1.25)";
+        });
+
+        /* home quick controls — demo toggles */
+        document.querySelectorAll(".qc-btn").forEach(function (b) {
+          b.addEventListener("click", function (e) {
+            e.stopPropagation();
+            b.classList.toggle("on");
+            b.setAttribute("aria-label", b.getAttribute("data-label") + (b.classList.contains("on") ? " on" : " off"));
           });
         });
 
