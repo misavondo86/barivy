@@ -313,6 +313,13 @@
       .transport button.tgl.on { color: #fff; }
       .transport button.mic { color: #8f8f8f; }
       .transport button.mic.on { color: var(--acc); }
+      /* fullscreen button — the icon stays 16px, but the hit target is 44px
+         (invisible ::after ring), and it stays inert until the .38s expand
+         transition settles, so a click aimed at it mid-expand can't land on
+         a target that is still sliding into place */
+      #fsBtn { position: relative; pointer-events: none; }
+      #fsBtn::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
+      .notch.settled #fsBtn { pointer-events: auto; }
       .volume-row { display: flex; align-items: center; gap: 9px; margin-top: 11px; }
       .volume-row > button {
         background: transparent; border: 0; color: #fff; cursor: pointer;
@@ -346,7 +353,7 @@
       .lyrics p .romaji { font-size: 10px; font-weight: 400; line-height: 1.4; margin-top: 2px; }
       .lyrics p .romaji .w { color: #9FA8B5; transition: color .15s; }
       .lyrics p .romaji .w.on { color: #fff; font-weight: 700; }
-      .fs-right p .romaji { font-size: 20px; font-weight: 400; line-height: 1.4; margin-top: 2px; }
+      .fs-right p .romaji { font-size: .45em; font-weight: 400; line-height: 1.4; margin-top: 2px; }
       .fs-right p .romaji .w { color: #9FA8B5; transition: color .15s; }
       .fs-right p .romaji .w.on { color: #fff; font-weight: 700; }
       /* todo page */
@@ -498,23 +505,26 @@
           radial-gradient(700px 380px at 18% 110%, rgba(210,166,121,.34), transparent 65%),
           radial-gradient(700px 420px at 88% -10%, rgba(90,140,160,.3), transparent 65%),
           #101010;
-        color: var(--on-dark); padding: 34px 40px;
+        color: var(--on-dark); padding: clamp(20px, 3.4vw, 38px) clamp(20px, 4vw, 44px);
       }
-      .fs-lyrics.on { display: grid; grid-template-columns: 240px 1fr; gap: 44px; align-items: center; }
+      .fs-lyrics.on { display: grid; grid-template-columns: clamp(170px, 24%, 280px) minmax(0, 1fr); gap: clamp(20px, 4.5vw, 48px); align-items: center; }
       @media (max-width: 640px) { .fs-lyrics.on { grid-template-columns: 1fr; padding: 24px; } .fs-lyrics .fs-right { display: none; } }
-      .fs-lyrics .artwork { width: 150px; height: 150px; border-radius: 18px; }
+      .fs-lyrics .artwork { width: clamp(96px, 15vw, 180px); height: auto; aspect-ratio: 1; border-radius: 18px; }
       .fs-close {
         position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; border-radius: 50%;
         background: rgba(255,255,255,.1); border: 0; color: #fff; font-size: 16px; cursor: pointer;
       }
       .fs-right {
-        height: 300px; overflow: hidden; min-width: 0;
+        /* fluid type scale: the base size drives the line sizes (1em / 2em)
+           and the column height (13.6em ≈ 300px at the old 22px base), so the
+           whole lyrics column scales with the scene instead of fixed px */
+        font-size: clamp(15px, 2vw, 24px); height: 13.6em; overflow: hidden; min-width: 0;
         -webkit-mask-image: linear-gradient(180deg, transparent, #000 24%, #000 76%, transparent);
         mask-image: linear-gradient(180deg, transparent, #000 24%, #000 76%, transparent);
       }
       .fs-track { position: relative; transition: transform .55s cubic-bezier(.65,0,.35,1); will-change: transform; }
-      .fs-right p { font-size: 22px; margin: 0; padding: 7px 0; line-height: 1.35; text-align: right; color: #777777; filter: blur(1.8px); transition: color .45s, filter .45s, font-size .45s; }
-      .fs-right p.now { font-size: 44px; font-weight: 800; color: #fff; filter: none; }
+      .fs-right p { font-size: 1em; margin: 0; padding: .32em 0; line-height: 1.35; text-align: right; color: #777777; filter: blur(1.8px); transition: color .45s, filter .45s, font-size .45s; }
+      .fs-right p.now { font-size: 2em; font-weight: 800; color: #fff; filter: none; }
       .fs-right p.near { filter: blur(.55px); color: #9FA8B5; }
 
       /* ---------- sections ---------- */
@@ -931,10 +941,10 @@ End on fullscreen lyrics. Keep it under 60 seconds.</textarea>
           <button type="button" class="fs-close" id="fsClose" aria-label="Close fullscreen lyrics">✕</button>
           <div>
             <div class="artwork" aria-hidden="true"></div>
-            <div class="track-title" style="font-size:18px">Yūhi Drive</div>
-            <div class="track-artist" style="font-size:14px">Aurora Lane</div>
-            <div class="progress" style="max-width:220px;margin:14px 0 6px"><i id="fsProg" style="width:34%"></i></div>
-            <div class="times" style="max-width:220px"><span id="fsCur">0:00</span><span>3:24</span></div>
+            <div class="track-title" style="font-size:clamp(15px,1.6vw,20px)">Yūhi Drive</div>
+            <div class="track-artist" style="font-size:clamp(12px,1.3vw,15px)">Aurora Lane</div>
+            <div class="progress" style="width:220px;max-width:100%;margin:14px 0 6px"><i id="fsProg" style="width:34%"></i></div>
+            <div class="times" style="width:220px;max-width:100%"><span id="fsCur">0:00</span><span>3:24</span></div>
             <div class="transport">
               <button type="button" id="fsPrev" aria-label="Previous track"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2.2v14H6zM20 5v14L9.5 12z"/></svg></button>
               <button type="button" class="play" id="fsPlay" aria-label="Play or pause">
@@ -1218,12 +1228,30 @@ End on fullscreen lyrics. Keep it under 60 seconds.</textarea>
         var fs = document.getElementById("fsLyrics");
 
         var pillBtn = document.getElementById("pillBtn");
-        function openNotch() { notch.classList.add("open"); pillBtn.setAttribute("aria-expanded", "true"); }
+        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        function openNotch() {
+          var wasOpen = notch.classList.contains("open");
+          notch.classList.add("open"); pillBtn.setAttribute("aria-expanded", "true");
+          /* the fullscreen button stays inert until the .38s expand
+             transition settles (immediately, when reduced motion turns
+             the transition off and there is nothing to wait for). Only
+             re-arm on a real closed→open: re-entering an already-open
+             notch runs no width transition, so transitionend would never
+             fire and the button would stay inert. */
+          if (!wasOpen) {
+            notch.classList.remove("settled");
+            if (reduceMotion) notch.classList.add("settled");
+          }
+        }
         function closeNotch() {
           if (fs.classList.contains("on")) return;
           notch.classList.remove("open");
+          notch.classList.remove("settled");
           pillBtn.setAttribute("aria-expanded", "false");
         }
+        notch.addEventListener("transitionend", function (e) {
+          if (e.target === notch && e.propertyName === "width" && notch.classList.contains("open")) notch.classList.add("settled");
+        });
         notch.addEventListener("mouseenter", openNotch);
         desktop.addEventListener("mouseleave", closeNotch);
         notch.addEventListener("click", function () {
